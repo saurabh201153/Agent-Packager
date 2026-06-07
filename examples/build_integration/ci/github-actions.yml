@@ -1,0 +1,35 @@
+# Build, verify, and publish an Agent Bundle on every release tag.
+# Copy to .github/workflows/package-agent.yml in your repo.
+name: package-agent
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packager
+        run: pip install agent-packager
+
+      - name: Build + verify + export
+        env:
+          REF: research-agent:${{ github.ref_name }}
+        run: |
+          agentpkg build ./examples/research_agent --tag "$REF" \
+            --store .agentpkg/store --output dist/research-agent.tar
+          agentpkg verify "$REF" --store .agentpkg/store
+
+      # The .tar is a portable, self-verifying OCI-style artifact. Upload it,
+      # or push to your OCI registry once that backend lands.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-bundle
+          path: dist/research-agent.tar

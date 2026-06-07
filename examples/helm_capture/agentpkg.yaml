@@ -1,0 +1,35 @@
+schemaVersion: 1
+name: research-agent
+version: 1.0.0
+description: Plans, searches, and summarizes research questions.
+runtime: ">=3.10"
+entrypoint: agent:research_agent
+codeDir: code
+prompts:
+  - prompts/system.txt
+tools:
+  - name: web_search
+    description: Search the public web and return ranked results.
+    signature: "(query: str, k: int = 5) -> list[dict]"
+    scopes: [http:read]
+  - name: write_note
+    description: Persist a research note to the workspace.
+    signature: "(title: str, body: str) -> str"
+    scopes: [fs:write]
+labels:
+  team: research
+  owner: platform
+
+# Behavioral model config is NOT restated here — it already lives in the Helm
+# chart your platform team maintains. `sources` captures it at build time so the
+# value is authored once (in Helm) and still folded into the bundle's digest.
+#
+# Read it as:  <manifest field to fill>: <path within that file>
+# Paths resolve from this project root and may not escape it (no `../`, no
+# absolute paths) so the build stays reproducible on any machine.
+sources:
+  helm/values-prod.yaml:
+    model.provider:               agent.model.provider
+    model.model:                  agent.model.name
+    model.parameters.temperature: agent.model.temperature
+    model.parameters.max_tokens:  agent.model.maxTokens

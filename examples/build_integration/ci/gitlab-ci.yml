@@ -1,0 +1,20 @@
+# Build, verify, and publish an Agent Bundle on every release tag.
+# Merge into your .gitlab-ci.yml.
+stages: [package]
+
+package-agent:
+  stage: package
+  image: python:3.12
+  rules:
+    - if: $CI_COMMIT_TAG
+  variables:
+    REF: "research-agent:$CI_COMMIT_TAG"
+    STORE: ".agentpkg/store"
+    ARCHIVE: "dist/research-agent.tar"
+  script:
+    - pip install agent-packager
+    - agentpkg build ./examples/research_agent --tag "$REF" --store "$STORE" --output "$ARCHIVE"
+    - agentpkg verify "$REF" --store "$STORE"
+  artifacts:
+    paths:
+      - dist/research-agent.tar

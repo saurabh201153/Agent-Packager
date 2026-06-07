@@ -1,0 +1,25 @@
+# A trimmed, *rendered* Helm values file for the production release.
+#
+# This is the single source of truth your platform team already edits. Note the
+# two kinds of config side by side:
+#   - infra/deployment config (replicaCount, resources) stays in Helm — the
+#     packager never touches it.
+#   - behavioral config (agent.model.*) is what `agentpkg build` captures into
+#     the bundle, so it is authored here exactly once.
+#
+# Capture the RENDERED output (e.g. `helm template . -f values-prod.yaml`), not a
+# raw chart default, so the digest reflects what actually deploys.
+
+replicaCount: 3
+
+resources:
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+agent:
+  model:
+    provider: openai
+    name: gpt-4o
+    temperature: 0
+    maxTokens: 1024

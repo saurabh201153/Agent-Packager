@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "name": "research-agent",
+  "version": "1.0.0",
+  "description": "Plans, searches, and summarizes research questions.",
+  "runtime": ">=3.10",
+  "entrypoint": "agent:research_agent",
+  "codeDir": "code",
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o",
+    "parameters": { "temperature": 0, "max_tokens": 1024 }
+  },
+  "prompts": ["prompts/system.txt"],
+  "tools": [
+    {
+      "name": "web_search",
+      "description": "Search the public web and return ranked results.",
+      "signature": "(query: str, k: int = 5) -> list[dict]",
+      "scopes": ["http:read"]
+    },
+    {
+      "name": "write_note",
+      "description": "Persist a research note to the workspace.",
+      "signature": "(title: str, body: str) -> str",
+      "scopes": ["fs:write"]
+    }
+  ],
+  "labels": { "team": "research", "owner": "platform" }
+}
